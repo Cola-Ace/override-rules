@@ -25,11 +25,12 @@
 https://raw.githubusercontent.com/Cola-Ace/override-rules/refs/heads/main/convert.js#landing=true&fakeip=true
 ```
 
-传入多个参数时，用`&`分隔，例如`landing=true&loadbalance=true`。
+多个参数用 `&` 分隔。例如，`convert.js#grouptype=0&threshold=2` 会为至少有两个可用节点的地区生成手动选择组。
 
 目前支持的参数：
 
-*   `loadbalance`：启用负载均衡（url-test/load-balance，默认 false）
+*   `grouptype`：设置地区、IEPL 和低倍率组的模式。用 `0` 手动选择、`1` 自动测速（默认）、`2` 负载均衡（`sticky-sessions`）。
+*   `loadbalance`：兼容已有订阅链接。省略 `grouptype` 或取值无效时，`true` 使用负载均衡，`false` 使用自动测速。
 *   `landing`：启用落地节点功能（如机场家宽/星链/落地分组，默认 false）
 *   `ipv6`：启用 IPv6 支持（默认 false）
 *   `full`：生成完整配置（适合纯内核启动，默认 false）
@@ -48,6 +49,8 @@ https://raw.githubusercontent.com/Cola-Ace/override-rules/refs/heads/main/conver
 
 ### 分流与 DNS
 
+香港和日本的普通节点与 IEPL 节点分别成组。节点名中的 `IEPL` 可放在地区标记前后，大小写均可。例如，`IEPL Kowloon 01` 和 `沙田 iepl 02` 进入「香港 IEPL 节点」，`NRT IEPL 01` 和 `IEPL 关西 02` 进入「日本 IEPL 节点」。
+
 规则从上到下匹配。局域网域名和私有 IP 优先直连，其后依次处理公网 UDP 443 开关、广告过滤、直连例外、服务分组和通用 CDN。GeoIP 规则只匹配已有的目标 IP，未命中的流量交给「选择代理」。
 
 | 策略组 | 默认行为 |
@@ -55,6 +58,8 @@ https://raw.githubusercontent.com/Cola-Ace/override-rules/refs/heads/main/conver
 | OpenAI、Claude、Gemini、GitHub Copilot | 跟随「AI」，可为单个服务指定地区。其他海外 AI 服务由「AI」处理。 |
 | GitHub、Docker、OneDrive、Microsoft、Google、Apple | 各自跟随「选择代理」。Google Play 国内下载、FCM、微软及苹果国内服务优先直连。 |
 | Telegram、Discord、Twitter、Meta | 分组选择出口。Meta 覆盖 Facebook、Instagram 和 WhatsApp。 |
+| Pixiv | 默认跟随「选择代理」。可单独选择「日本 IEPL 节点」「香港 IEPL 节点」等可用地区组。 |
+| Bilibili | 默认直连。同时有台湾组和任一香港组时，可切换到「台湾节点」及实际生成的「香港节点」「香港 IEPL 节点」。其他情况下可从全部可用地区中选择。 |
 | YouTube、Netflix、Disney+、Twitch、Spotify | 服务专属域名优先于通用静态资源规则，视频与图片可跟随对应服务。 |
 | Steam、Steam 下载 | 商店和社区跟随「Steam」。下载域名、国内节点和 SteamFix 规则默认直连，可在「Steam 下载」中切换。 |
 
@@ -100,10 +105,10 @@ proxies:
 
 除了直接引用 convert.js 动态覆写，你也可以使用仓库中预先生成好的 YAML 格式覆写——它们都放在 yamls/ 目录里，由 GitHub Actions 在每次推送后自动重新生成、覆盖。适用于诸如 Clash Verge 等不支持 JS 覆写的客户端和转换服务。
 
-文件命名规则：
+文件名前缀对应三种分组模式。手动选择使用 `gt-0`，自动测速使用 `lb-0`，负载均衡使用 `lb-1`。
 
 ```
-config_lb-{0|1}_landing-{0|1}_ipv6-{0|1}_full-{0|1}_keepalive-{0|1}_fakeip-{0|1}.yaml
+config_{gt-0|lb-0|lb-1}_landing-{0|1}_ipv6-{0|1}_full-{0|1}_keepalive-{0|1}_fakeip-{0|1}.yaml
 ```
 
 示例（开启 full，其余关闭）：

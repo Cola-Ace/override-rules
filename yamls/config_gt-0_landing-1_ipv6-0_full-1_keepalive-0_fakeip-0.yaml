@@ -1,0 +1,578 @@
+mixed-port: 7890
+redir-port: 7892
+tproxy-port: 7893
+routing-mark: 7894
+allow-lan: true
+ipv6: false
+mode: rule
+unified-delay: true
+tcp-concurrent: true
+find-process-mode: strict
+log-level: info
+geodata-loader: memconservative
+external-controller: :9999
+disable-keep-alive: true
+profile:
+  store-selected: true
+  store-fake-ip: false
+proxy-groups:
+  - name: 选择代理
+    icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Proxy.png
+    type: select
+    proxies:
+      - 故障转移
+      - 落地节点
+      - 香港节点
+      - 台湾节点
+      - 新加坡节点
+      - 日本节点
+      - 美国节点
+      - 香港 IEPL 节点
+      - 日本 IEPL 节点
+      - 低倍率节点
+      - 手动选择
+      - DIRECT
+  - name: 手动选择
+    icon: https://cdn.jsdelivr.net/gh/shindgewongxj/WHATSINStash@master/icon/select.png
+    include-all: true
+    type: select
+  - name: 前置代理
+    icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Area.png
+    type: select
+    include-all: true
+    exclude-filter: (?i)家宽|家庭|商宽|商业宽带|星链|Starlink|落地
+    proxies:
+      - 香港节点
+      - 台湾节点
+      - 新加坡节点
+      - 日本节点
+      - 美国节点
+      - 香港 IEPL 节点
+      - 日本 IEPL 节点
+      - 低倍率节点
+      - DIRECT
+  - name: 落地节点
+    icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Airport.png
+    type: select
+    include-all: true
+    filter: (?i)家宽|家庭|商宽|商业宽带|星链|Starlink|落地
+  - name: 故障转移
+    icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Bypass.png
+    type: fallback
+    url: http://www.gstatic.com/generate_204
+    proxies:
+      - 落地节点
+      - 香港节点
+      - 台湾节点
+      - 新加坡节点
+      - 日本节点
+      - 美国节点
+      - 香港 IEPL 节点
+      - 日本 IEPL 节点
+      - 低倍率节点
+      - 手动选择
+      - DIRECT
+    interval: 180
+    tolerance: 20
+    lazy: false
+  - name: 静态资源
+    icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Cloudflare.png
+    type: select
+    proxies: &a2
+      - 选择代理
+      - 香港节点
+      - 台湾节点
+      - 新加坡节点
+      - 日本节点
+      - 美国节点
+      - 香港 IEPL 节点
+      - 日本 IEPL 节点
+      - 低倍率节点
+      - 手动选择
+      - 直连
+  - name: OpenAI
+    icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/ChatGPT.png
+    type: select
+    proxies: &a1
+      - AI
+      - 选择代理
+      - 香港节点
+      - 台湾节点
+      - 新加坡节点
+      - 日本节点
+      - 美国节点
+      - 香港 IEPL 节点
+      - 日本 IEPL 节点
+      - 低倍率节点
+      - 手动选择
+      - 直连
+  - name: Claude
+    icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Claude.png
+    type: select
+    proxies: *a1
+  - name: Gemini
+    icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Google.png
+    type: select
+    proxies: *a1
+  - name: GitHub Copilot
+    icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Copilot.png
+    type: select
+    proxies: *a1
+  - name: AI
+    icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/AI.png
+    type: select
+    proxies: *a2
+  - name: GitHub
+    icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/GitHub.png
+    type: select
+    proxies: *a2
+  - name: Docker
+    icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Server.png
+    type: select
+    proxies: *a2
+  - name: Telegram
+    icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Telegram.png
+    type: select
+    proxies: *a2
+  - name: Discord
+    icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Discord.png
+    type: select
+    proxies: *a2
+  - name: Twitter
+    icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/X.png
+    type: select
+    proxies: *a2
+  - name: Meta
+    icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Facebook.png
+    type: select
+    proxies: *a2
+  - name: YouTube
+    icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/YouTube.png
+    type: select
+    proxies: *a2
+  - name: Netflix
+    icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Netflix.png
+    type: select
+    proxies: *a2
+  - name: Disney+
+    icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Disney+.png
+    type: select
+    proxies: *a2
+  - name: Twitch
+    icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Twitch.png
+    type: select
+    proxies: *a2
+  - name: Spotify
+    icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Spotify.png
+    type: select
+    proxies: *a2
+  - name: Steam
+    icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Steam.png
+    type: select
+    proxies: *a2
+  - name: OneDrive
+    icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/OneDrive.png
+    type: select
+    proxies: *a2
+  - name: Microsoft
+    icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Microsoft.png
+    type: select
+    proxies: *a2
+  - name: Google
+    icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Google.png
+    type: select
+    proxies: *a2
+  - name: Apple
+    icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Apple.png
+    type: select
+    proxies: *a2
+  - name: Steam 下载
+    icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Download.png
+    type: select
+    proxies:
+      - 直连
+      - 香港节点
+      - 台湾节点
+      - 新加坡节点
+      - 日本节点
+      - 美国节点
+      - 香港 IEPL 节点
+      - 日本 IEPL 节点
+      - 低倍率节点
+      - 选择代理
+      - 手动选择
+  - name: Bilibili
+    icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/bilibili.png
+    type: select
+    proxies:
+      - 直连
+      - 台湾节点
+      - 香港节点
+      - 香港 IEPL 节点
+  - name: TikTok
+    icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/TikTok.png
+    type: select
+    proxies: *a2
+  - name: E-Hentai
+    icon: https://cdn.jsdelivr.net/gh/Cola-Ace/override-rules@main/icons/Ehentai.png
+    type: select
+    proxies: *a2
+  - name: Pixiv
+    icon: https://cdn.jsdelivr.net/gh/Cola-Ace/override-rules@main/icons/Pixiv.png
+    type: select
+    proxies: *a2
+  - name: PikPak
+    icon: https://cdn.jsdelivr.net/gh/Cola-Ace/override-rules@main/icons/PikPak.png
+    type: select
+    proxies: *a2
+  - name: Truth Social
+    icon: https://cdn.jsdelivr.net/gh/Cola-Ace/override-rules@main/icons/TruthSocial.png
+    type: select
+    proxies:
+      - 美国节点
+      - 选择代理
+      - 手动选择
+  - name: Bahamut
+    icon: https://cdn.jsdmirror.com/gh/Koolson/Qure@master/IconSet/Color/Bahamut.png
+    type: select
+    proxies:
+      - 台湾节点
+      - 选择代理
+      - 手动选择
+      - 直连
+  - name: Crypto
+    icon: https://cdn.jsdmirror.com/gh/Koolson/Qure@master/IconSet/Color/Cryptocurrency_3.png
+    type: select
+    proxies: *a2
+  - name: SSH(22端口)
+    icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Server.png
+    type: select
+    proxies: *a2
+  - name: 搜狗输入法
+    icon: https://cdn.jsdelivr.net/gh/Cola-Ace/override-rules@main/icons/Sougou.png
+    type: select
+    proxies:
+      - 直连
+      - REJECT
+  - name: 直连
+    icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Direct.png
+    type: select
+    proxies:
+      - DIRECT
+      - 选择代理
+  - name: 广告拦截
+    icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/AdBlack.png
+    type: select
+    proxies:
+      - REJECT
+      - REJECT-DROP
+      - 直连
+  - name: 低倍率节点
+    icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Lab.png
+    type: select
+    include-all: true
+    filter: (?i)(?:^|[^0-9.])0\.[0-5]|低倍率|省流|大流量|实验性
+    exclude-filter: (?i)家宽|家庭|商宽|商业宽带|星链|Starlink|落地
+  - name: 香港节点
+    icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Hong_Kong.png
+    include-all: true
+    filter: (?i)港|Hong
+      ?Kong|九龙|Kowloon|新界|沙田|荃湾|葵涌|🇭🇰|(?:^|[^a-z]|IEPL)(?:HK|HKG)(?:$|[^a-z]|IEPL)
+    exclude-filter: (?i)(?:^|[^0-9.])0\.[0-5]|低倍率|省流|大流量|实验性|家宽|家庭|商宽|商业宽带|星链|Starlink|落地|IEPL
+    type: select
+  - name: 台湾节点
+    icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Taiwan.png
+    include-all: true
+    filter: (?i)台|新北|彰化|Taiwan|🇹🇼|🇼🇸|(?:^|[^a-z]|IEPL)(?:TW|TWN|TPE|ROC)(?:$|[^a-z]|IEPL)
+    exclude-filter: (?i)(?:^|[^0-9.])0\.[0-5]|低倍率|省流|大流量|实验性|家宽|家庭|商宽|商业宽带|星链|Starlink|落地
+    type: select
+  - name: 新加坡节点
+    icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Singapore.png
+    include-all: true
+    filter: (?i)新加坡|坡|狮城|Singapore|🇸🇬|(?:^|[^a-z]|IEPL)(?:SG|SGP|SIN)(?:$|[^a-z]|IEPL)
+    exclude-filter: (?i)(?:^|[^0-9.])0\.[0-5]|低倍率|省流|大流量|实验性|家宽|家庭|商宽|商业宽带|星链|Starlink|落地
+    type: select
+  - name: 日本节点
+    icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Japan.png
+    include-all: true
+    filter: (?i)日本|川日|东京|大阪|泉日|埼玉|沪日|深日|关西|Kansai|Japan|🇯🇵|(?:^|[^a-z]|IEPL)(?:JP|JPN|NRT|HND|KIX|TYO|OSA)(?:$|[^a-z]|IEPL)
+    exclude-filter: (?i)(?:^|[^0-9.])0\.[0-5]|低倍率|省流|大流量|实验性|家宽|家庭|商宽|商业宽带|星链|Starlink|落地|IEPL
+    type: select
+  - name: 美国节点
+    icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/United_States.png
+    include-all: true
+    filter: (?i)美|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|纽约|亚特兰大|迈阿密|华盛顿|United
+      ?States|America|🇺🇸|(?:^|[^a-z]|IEPL)(?:US|USA|JFK|EWR|IAD|ATL|ORD|MIA|NYC|LAX|SFO|SEA|DFW|SJC)(?:$|[^a-z]|IEPL)
+    exclude-filter: (?i)(?:^|[^0-9.])0\.[0-5]|低倍率|省流|大流量|实验性|家宽|家庭|商宽|商业宽带|星链|Starlink|落地|美属|亚美尼亚|圣多美|普林西比
+    type: select
+  - name: 香港 IEPL 节点
+    icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Hong_Kong.png
+    include-all: true
+    filter: (?i)^(?=.*IEPL).*(?:港|Hong
+      ?Kong|九龙|Kowloon|新界|沙田|荃湾|葵涌|🇭🇰|(?:^|[^a-z]|IEPL)(?:HK|HKG)(?:$|[^a-z]|IEPL))
+    exclude-filter: (?i)(?:^|[^0-9.])0\.[0-5]|低倍率|省流|大流量|实验性|家宽|家庭|商宽|商业宽带|星链|Starlink|落地
+    type: select
+  - name: 日本 IEPL 节点
+    icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Japan.png
+    include-all: true
+    filter: (?i)^(?=.*IEPL).*(?:日本|川日|东京|大阪|泉日|埼玉|沪日|深日|关西|Kansai|Japan|🇯🇵|(?:^|[^a-z]|IEPL)(?:JP|JPN|NRT|HND|KIX|TYO|OSA)(?:$|[^a-z]|IEPL))
+    exclude-filter: (?i)(?:^|[^0-9.])0\.[0-5]|低倍率|省流|大流量|实验性|家宽|家庭|商宽|商业宽带|星链|Starlink|落地
+    type: select
+  - name: GLOBAL
+    icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Global.png
+    include-all: true
+    type: select
+    proxies:
+      - 选择代理
+      - 手动选择
+      - 前置代理
+      - 落地节点
+      - 故障转移
+      - 静态资源
+      - OpenAI
+      - Claude
+      - Gemini
+      - GitHub Copilot
+      - AI
+      - GitHub
+      - Docker
+      - Telegram
+      - Discord
+      - Twitter
+      - Meta
+      - YouTube
+      - Netflix
+      - Disney+
+      - Twitch
+      - Spotify
+      - Steam
+      - OneDrive
+      - Microsoft
+      - Google
+      - Apple
+      - Steam 下载
+      - Bilibili
+      - TikTok
+      - E-Hentai
+      - Pixiv
+      - PikPak
+      - Truth Social
+      - Bahamut
+      - Crypto
+      - SSH(22端口)
+      - 搜狗输入法
+      - 直连
+      - 广告拦截
+      - 低倍率节点
+      - 香港节点
+      - 台湾节点
+      - 新加坡节点
+      - 日本节点
+      - 美国节点
+      - 香港 IEPL 节点
+      - 日本 IEPL 节点
+rule-providers:
+  ADBlock:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    url: https://adrules.top/adrules-mihomo.mrs
+    path: ./ruleset/ADBlock.mrs
+  TruthSocial:
+    type: http
+    behavior: classical
+    format: text
+    interval: 86400
+    url: https://cdn.jsdelivr.net/gh/Cola-Ace/override-rules@main/ruleset/TruthSocial.list
+    path: ./ruleset/TruthSocial.list
+  SogouInput:
+    type: http
+    behavior: classical
+    format: text
+    interval: 86400
+    url: https://ruleset.skk.moe/Clash/non_ip/sogouinput.txt
+    path: ./ruleset/SogouInput.txt
+  StaticResources:
+    type: http
+    behavior: domain
+    format: text
+    interval: 86400
+    url: https://ruleset.skk.moe/Clash/domainset/cdn.txt
+    path: ./ruleset/StaticResources.txt
+  CDNResources:
+    type: http
+    behavior: classical
+    format: text
+    interval: 86400
+    url: https://ruleset.skk.moe/Clash/non_ip/cdn.txt
+    path: ./ruleset/CDNResources.txt
+  TikTok:
+    type: http
+    behavior: classical
+    format: text
+    interval: 86400
+    url: https://cdn.jsdelivr.net/gh/Cola-Ace/override-rules@main/ruleset/TikTok.list
+    path: ./ruleset/TikTok.list
+  EHentai:
+    type: http
+    behavior: classical
+    format: text
+    interval: 86400
+    url: https://cdn.jsdelivr.net/gh/Cola-Ace/override-rules@main/ruleset/EHentai.list
+    path: ./ruleset/EHentai.list
+  Pixiv:
+    type: http
+    behavior: classical
+    format: text
+    interval: 86400
+    url: https://cdn.jsdelivr.net/gh/Cola-Ace/override-rules@main/ruleset/Pixiv.list
+    path: ./ruleset/Pixiv.list
+  SteamFix:
+    type: http
+    behavior: classical
+    format: text
+    interval: 86400
+    url: https://cdn.jsdelivr.net/gh/Cola-Ace/override-rules@main/ruleset/SteamFix.list
+    path: ./ruleset/SteamFix.list
+  GoogleFCM:
+    type: http
+    behavior: classical
+    format: text
+    interval: 86400
+    url: https://cdn.jsdelivr.net/gh/Cola-Ace/override-rules@main/ruleset/FirebaseCloudMessaging.list
+    path: ./ruleset/FirebaseCloudMessaging.list
+  AdditionalFilter:
+    type: http
+    behavior: classical
+    format: text
+    interval: 86400
+    url: https://cdn.jsdelivr.net/gh/Cola-Ace/override-rules@main/ruleset/AdditionalFilter.list
+    path: ./ruleset/AdditionalFilter.list
+  AdditionalCDNResources:
+    type: http
+    behavior: classical
+    format: text
+    interval: 86400
+    url: https://cdn.jsdelivr.net/gh/Cola-Ace/override-rules@main/ruleset/AdditionalCDNResources.list
+    path: ./ruleset/AdditionalCDNResources.list
+  Crypto:
+    type: http
+    behavior: classical
+    format: text
+    interval: 86400
+    url: https://cdn.jsdelivr.net/gh/Cola-Ace/override-rules@main/ruleset/Crypto.list
+    path: ./ruleset/Crypto.list
+rules:
+  - GEOSITE,PRIVATE,DIRECT
+  - GEOIP,PRIVATE,DIRECT,no-resolve
+  - AND,((DST-PORT,443),(NETWORK,UDP)),REJECT
+  - RULE-SET,ADBlock,广告拦截
+  - RULE-SET,AdditionalFilter,广告拦截
+  - RULE-SET,SogouInput,搜狗输入法
+  - RULE-SET,SteamFix,Steam 下载
+  - DOMAIN-SUFFIX,steamcontent.com,Steam 下载
+  - GEOSITE,STEAM@CN,Steam 下载
+  - RULE-SET,GoogleFCM,直连
+  - GEOSITE,GOOGLE-PLAY@CN,直连
+  - GEOSITE,GOOGLEFCM,直连
+  - GEOSITE,GOOGLE@CN,直连
+  - GEOSITE,MICROSOFT@CN,直连
+  - GEOSITE,APPLE-CN,直连
+  - GEOSITE,APPLE@CN,直连
+  - GEOSITE,CATEGORY-AI-CN,直连
+  - RULE-SET,TruthSocial,Truth Social
+  - RULE-SET,Crypto,Crypto
+  - RULE-SET,EHentai,E-Hentai
+  - RULE-SET,Pixiv,Pixiv
+  - GEOSITE,PIXIV,Pixiv
+  - RULE-SET,TikTok,TikTok
+  - GEOSITE,TIKTOK,TikTok
+  - GEOSITE,BAHAMUT,Bahamut
+  - GEOSITE,BILIBILI,Bilibili
+  - GEOSITE,PIKPAK,PikPak
+  - GEOSITE,OPENAI,OpenAI
+  - GEOSITE,ANTHROPIC,Claude
+  - GEOSITE,GOOGLE-GEMINI,Gemini
+  - GEOSITE,GITHUB-COPILOT,GitHub Copilot
+  - GEOSITE,CATEGORY-AI-!CN,AI
+  - GEOSITE,GITHUB,GitHub
+  - GEOSITE,DOCKER,Docker
+  - GEOSITE,TELEGRAM,Telegram
+  - GEOSITE,DISCORD,Discord
+  - GEOSITE,TWITTER,Twitter
+  - GEOSITE,META,Meta
+  - GEOSITE,YOUTUBE,YouTube
+  - GEOSITE,NETFLIX,Netflix
+  - GEOSITE,DISNEY,Disney+
+  - GEOSITE,TWITCH,Twitch
+  - GEOSITE,SPOTIFY,Spotify
+  - GEOSITE,STEAM,Steam
+  - GEOSITE,ONEDRIVE,OneDrive
+  - GEOSITE,MICROSOFT,Microsoft
+  - GEOSITE,GOOGLE,Google
+  - GEOSITE,APPLE,Apple
+  - RULE-SET,StaticResources,静态资源
+  - RULE-SET,CDNResources,静态资源
+  - RULE-SET,AdditionalCDNResources,静态资源
+  - GEOSITE,GFW,选择代理
+  - GEOSITE,CN,直连
+  - GEOIP,NETFLIX,Netflix,no-resolve
+  - GEOIP,TELEGRAM,Telegram,no-resolve
+  - GEOIP,TWITTER,Twitter,no-resolve
+  - GEOIP,FACEBOOK,Meta,no-resolve
+  - GEOIP,CN,直连,no-resolve
+  - DST-PORT,22,SSH(22端口)
+  - MATCH,选择代理
+sniffer:
+  sniff:
+    TLS:
+      ports:
+        - 443
+        - 8443
+    HTTP:
+      ports:
+        - 80
+        - 8080
+        - 8880
+    QUIC:
+      ports:
+        - 443
+        - 8443
+  override-destination: false
+  enable: true
+  force-dns-mapping: true
+  skip-domain:
+    - Mijia Cloud
+    - dlg.io.mi.com
+    - +.push.apple.com
+dns:
+  enable: true
+  ipv6: false
+  enhanced-mode: redir-host
+  cache-algorithm: arc
+  prefer-h3: false
+  default-nameserver: &a3
+    - https://223.5.5.5/dns-query
+    - https://1.12.12.12/dns-query
+  proxy-server-nameserver: *a3
+  proxy-server-nameserver-policy:
+    geosite:private: system
+  direct-nameserver: *a3
+  direct-nameserver-follow-policy: true
+  nameserver: &a4
+    - https://1.1.1.1/dns-query#选择代理
+    - https://8.8.8.8/dns-query#选择代理
+  nameserver-policy:
+    geosite:private: system
+    rule-set:SteamFix: *a3
+    +.steamcontent.com: *a3
+    geosite:steam@cn,google-play@cn,googlefcm,google@cn,microsoft@cn,apple-cn,apple@cn,category-ai-cn: *a3
+    geosite:gfw,category-ai-!cn: *a4
+    geosite:cn: *a3
+geodata-mode: true
+geox-url:
+  geoip: https://cdn.jsdelivr.net/gh/Loyalsoldier/v2ray-rules-dat@release/geoip.dat
+  geosite: https://cdn.jsdelivr.net/gh/Loyalsoldier/v2ray-rules-dat@release/geosite.dat
+  mmdb: https://cdn.jsdelivr.net/gh/Loyalsoldier/geoip@release/Country.mmdb
+  asn: https://cdn.jsdelivr.net/gh/Loyalsoldier/geoip@release/GeoLite2-ASN.mmdb

@@ -20,7 +20,9 @@ const GENERATOR_DIR = __dirname;
 const CONVERT_FILE = path.join(BASE_DIR, 'convert.js');
 const FAKE_PROXIES_FILE = path.join(GENERATOR_DIR, 'fake_proxies.json');
 const OUTPUT_DIR = path.join(BASE_DIR, 'yamls');
-const FLAGS = ['loadbalance', 'landing', 'ipv6', 'full', 'keepalive', 'fakeip'];
+const FLAGS = ["landing", "ipv6", "full", "keepalive", "fakeip"];
+// 按 grouptype 索引，保留自动测速和负载均衡的原订阅地址。
+const GROUP_PREFIXES = ["gt-0", "lb-0", "lb-1"];
 
 // 读取 fake proxies
 function loadFakeConfig() {
@@ -45,7 +47,9 @@ function generateArgCombos() {
         FLAGS.forEach((flag, i) => {
             combo[flag] = Boolean(mask & (1 << i));
         });
-        combos.push(combo);
+        for (const grouptype of [1, 2, 0]) {
+            combos.push({ ...combo, grouptype });
+        }
     }
     return combos;
 }
@@ -69,25 +73,8 @@ function runConvert(baseConfig, args) {
 }
 
 function fileNameFromArgs(args) {
-    // 根据 FLAGS 数组动态生成文件名
-    const parts = FLAGS.map(flag => {
-        const shortName = getShortName(flag);
-        return `${shortName}-${+args[flag]}`;
-    });
-    return `config_${parts.join('_')}.yaml`;
-}
-
-// 获取参数的简短名称用于文件名
-function getShortName(flag) {
-    const shortNames = {
-        'loadbalance': 'lb',
-        'landing': 'landing',
-        'ipv6': 'ipv6',
-        'full': 'full',
-        'keepalive': 'keepalive',
-        'fakeip': 'fakeip'
-    };
-    return shortNames[flag] || flag;
+    const parts = FLAGS.map(flag => `${flag}-${+args[flag]}`);
+    return `config_${GROUP_PREFIXES[args.grouptype]}_${parts.join("_")}.yaml`;
 }
 
 function ensureDir(dir) {
@@ -99,8 +86,8 @@ function main() {
     ensureDir(OUTPUT_DIR);
     // 清理旧文件，避免残留无效组合
     // 根据 FLAGS 数组动态生成正则表达式
-    const flagPatterns = FLAGS.map(flag => `${getShortName(flag)}-\\d`);
-    const cleanupRegex = new RegExp(`^config_${flagPatterns.join('_')}\\.yaml$`);
+    const flagPatterns = FLAGS.map(flag => `${flag}-[01]`);
+    const cleanupRegex = new RegExp(`^config_(?:${GROUP_PREFIXES.join("|")})_${flagPatterns.join("_")}\\.yaml$`);
     
     for (const f of fs.readdirSync(OUTPUT_DIR)) {
         if (cleanupRegex.test(f)) {
@@ -113,12 +100,12 @@ function main() {
     console.log(`将生成 ${Math.min(limit, combos.length)} 个 YAML 文件 (共 ${combos.length} 种组合)`);
     for (const args of combos) {
         if (count >= limit) break;
-    const config = runConvert(baseConfig, args);
-    // 输出前移除假 proxies 列表
-    delete config.proxies;
+        const config = runConvert(baseConfig, args);
+        // 输出前移除假 proxies 列表
+        delete config.proxies;
         const yaml = toYAML(config);
         const filePath = path.join(OUTPUT_DIR, fileNameFromArgs(args));
-        fs.writeFileSync(filePath, yaml + '\n', 'utf-8');
+        fs.writeFileSync(filePath, yaml, "utf-8");
         console.log(`[生成] ${path.relative(process.cwd(), filePath)}`);
         count++;
     }

@@ -27,8 +27,8 @@ proxy-groups:
       - 新加坡节点
       - 日本节点
       - 美国节点
-      - 香港 IEPL节点
-      - 日本 IEPL节点
+      - 香港 IEPL 节点
+      - 日本 IEPL 节点
       - 低倍率节点
       - 手动选择
       - DIRECT
@@ -47,8 +47,8 @@ proxy-groups:
       - 新加坡节点
       - 日本节点
       - 美国节点
-      - 香港 IEPL节点
-      - 日本 IEPL节点
+      - 香港 IEPL 节点
+      - 日本 IEPL 节点
       - 低倍率节点
       - DIRECT
   - name: 落地节点
@@ -67,8 +67,8 @@ proxy-groups:
       - 新加坡节点
       - 日本节点
       - 美国节点
-      - 香港 IEPL节点
-      - 日本 IEPL节点
+      - 香港 IEPL 节点
+      - 日本 IEPL 节点
       - 低倍率节点
       - 手动选择
       - DIRECT
@@ -85,8 +85,8 @@ proxy-groups:
       - 新加坡节点
       - 日本节点
       - 美国节点
-      - 香港 IEPL节点
-      - 日本 IEPL节点
+      - 香港 IEPL 节点
+      - 日本 IEPL 节点
       - 低倍率节点
       - 手动选择
       - 直连
@@ -101,8 +101,8 @@ proxy-groups:
       - 新加坡节点
       - 日本节点
       - 美国节点
-      - 香港 IEPL节点
-      - 日本 IEPL节点
+      - 香港 IEPL 节点
+      - 日本 IEPL 节点
       - 低倍率节点
       - 手动选择
       - 直连
@@ -196,8 +196,8 @@ proxy-groups:
       - 新加坡节点
       - 日本节点
       - 美国节点
-      - 香港 IEPL节点
-      - 日本 IEPL节点
+      - 香港 IEPL 节点
+      - 日本 IEPL 节点
       - 低倍率节点
       - 选择代理
       - 手动选择
@@ -208,6 +208,7 @@ proxy-groups:
       - 直连
       - 台湾节点
       - 香港节点
+      - 香港 IEPL 节点
   - name: TikTok
     icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/TikTok.png
     type: select
@@ -268,54 +269,79 @@ proxy-groups:
       - 直连
   - name: 低倍率节点
     icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Lab.png
-    type: url-test
+    type: load-balance
     url: http://www.gstatic.com/generate_204
+    interval: 60
+    strategy: sticky-sessions
     include-all: true
     filter: (?i)(?:^|[^0-9.])0\.[0-5]|低倍率|省流|大流量|实验性
     exclude-filter: (?i)家宽|家庭|商宽|商业宽带|星链|Starlink|落地
   - name: 香港节点
     icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Hong_Kong.png
     include-all: true
-    filter: (?i)港|Hong ?Kong|🇭🇰|(?:^|[^a-z]|IEPL)(?:HK|HKG)(?:$|[^a-z]|IEPL)
+    filter: (?i)港|Hong
+      ?Kong|九龙|Kowloon|新界|沙田|荃湾|葵涌|🇭🇰|(?:^|[^a-z]|IEPL)(?:HK|HKG)(?:$|[^a-z]|IEPL)
     exclude-filter: (?i)(?:^|[^0-9.])0\.[0-5]|低倍率|省流|大流量|实验性|家宽|家庭|商宽|商业宽带|星链|Starlink|落地|IEPL
     type: load-balance
+    url: http://www.gstatic.com/generate_204
+    interval: 60
+    strategy: sticky-sessions
   - name: 台湾节点
     icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Taiwan.png
     include-all: true
-    filter: (?i)台|新北|彰化|Taiwan|🇹🇼|(?:^|[^a-z]|IEPL)(?:TW)(?:$|[^a-z]|IEPL)
+    filter: (?i)台|新北|彰化|Taiwan|🇹🇼|🇼🇸|(?:^|[^a-z]|IEPL)(?:TW|TWN|TPE|ROC)(?:$|[^a-z]|IEPL)
     exclude-filter: (?i)(?:^|[^0-9.])0\.[0-5]|低倍率|省流|大流量|实验性|家宽|家庭|商宽|商业宽带|星链|Starlink|落地
     type: load-balance
+    url: http://www.gstatic.com/generate_204
+    interval: 60
+    strategy: sticky-sessions
   - name: 新加坡节点
     icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Singapore.png
     include-all: true
-    filter: (?i)新加坡|坡|狮城|Singapore|🇸🇬|(?:^|[^a-z]|IEPL)(?:SG|SGP)(?:$|[^a-z]|IEPL)
+    filter: (?i)新加坡|坡|狮城|Singapore|🇸🇬|(?:^|[^a-z]|IEPL)(?:SG|SGP|SIN)(?:$|[^a-z]|IEPL)
     exclude-filter: (?i)(?:^|[^0-9.])0\.[0-5]|低倍率|省流|大流量|实验性|家宽|家庭|商宽|商业宽带|星链|Starlink|落地
     type: load-balance
+    url: http://www.gstatic.com/generate_204
+    interval: 60
+    strategy: sticky-sessions
   - name: 日本节点
     icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Japan.png
     include-all: true
-    filter: (?i)日本|川日|东京|大阪|泉日|埼玉|沪日|深日|Japan|🇯🇵|(?:^|[^a-z]|IEPL)(?:JP|JPN)(?:$|[^a-z]|IEPL)
+    filter: (?i)日本|川日|东京|大阪|泉日|埼玉|沪日|深日|关西|Kansai|Japan|🇯🇵|(?:^|[^a-z]|IEPL)(?:JP|JPN|NRT|HND|KIX|TYO|OSA)(?:$|[^a-z]|IEPL)
     exclude-filter: (?i)(?:^|[^0-9.])0\.[0-5]|低倍率|省流|大流量|实验性|家宽|家庭|商宽|商业宽带|星链|Starlink|落地|IEPL
     type: load-balance
+    url: http://www.gstatic.com/generate_204
+    interval: 60
+    strategy: sticky-sessions
   - name: 美国节点
     icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/United_States.png
     include-all: true
-    filter: (?i)美|United States|🇺🇸|(?:^|[^a-z]|IEPL)(?:US|USA)(?:$|[^a-z]|IEPL)
-    exclude-filter: (?i)(?:^|[^0-9.])0\.[0-5]|低倍率|省流|大流量|实验性|家宽|家庭|商宽|商业宽带|星链|Starlink|落地
+    filter: (?i)美|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|纽约|亚特兰大|迈阿密|华盛顿|United
+      ?States|America|🇺🇸|(?:^|[^a-z]|IEPL)(?:US|USA|JFK|EWR|IAD|ATL|ORD|MIA|NYC|LAX|SFO|SEA|DFW|SJC)(?:$|[^a-z]|IEPL)
+    exclude-filter: (?i)(?:^|[^0-9.])0\.[0-5]|低倍率|省流|大流量|实验性|家宽|家庭|商宽|商业宽带|星链|Starlink|落地|美属|亚美尼亚|圣多美|普林西比
     type: load-balance
-  - name: 香港 IEPL节点
+    url: http://www.gstatic.com/generate_204
+    interval: 60
+    strategy: sticky-sessions
+  - name: 香港 IEPL 节点
     icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Hong_Kong.png
     include-all: true
     filter: (?i)^(?=.*IEPL).*(?:港|Hong
-      ?Kong|🇭🇰|(?:^|[^a-z]|IEPL)(?:HK|HKG)(?:$|[^a-z]|IEPL))
+      ?Kong|九龙|Kowloon|新界|沙田|荃湾|葵涌|🇭🇰|(?:^|[^a-z]|IEPL)(?:HK|HKG)(?:$|[^a-z]|IEPL))
     exclude-filter: (?i)(?:^|[^0-9.])0\.[0-5]|低倍率|省流|大流量|实验性|家宽|家庭|商宽|商业宽带|星链|Starlink|落地
     type: load-balance
-  - name: 日本 IEPL节点
+    url: http://www.gstatic.com/generate_204
+    interval: 60
+    strategy: sticky-sessions
+  - name: 日本 IEPL 节点
     icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Japan.png
     include-all: true
-    filter: (?i)^(?=.*IEPL).*(?:日本|川日|东京|大阪|泉日|埼玉|沪日|深日|Japan|🇯🇵|(?:^|[^a-z]|IEPL)(?:JP|JPN)(?:$|[^a-z]|IEPL))
+    filter: (?i)^(?=.*IEPL).*(?:日本|川日|东京|大阪|泉日|埼玉|沪日|深日|关西|Kansai|Japan|🇯🇵|(?:^|[^a-z]|IEPL)(?:JP|JPN|NRT|HND|KIX|TYO|OSA)(?:$|[^a-z]|IEPL))
     exclude-filter: (?i)(?:^|[^0-9.])0\.[0-5]|低倍率|省流|大流量|实验性|家宽|家庭|商宽|商业宽带|星链|Starlink|落地
     type: load-balance
+    url: http://www.gstatic.com/generate_204
+    interval: 60
+    strategy: sticky-sessions
   - name: GLOBAL
     icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Global.png
     include-all: true
@@ -367,8 +393,8 @@ proxy-groups:
       - 新加坡节点
       - 日本节点
       - 美国节点
-      - 香港 IEPL节点
-      - 日本 IEPL节点
+      - 香港 IEPL 节点
+      - 日本 IEPL 节点
 rule-providers:
   ADBlock:
     type: http
@@ -574,4 +600,3 @@ geox-url:
   geosite: https://cdn.jsdelivr.net/gh/Loyalsoldier/v2ray-rules-dat@release/geosite.dat
   mmdb: https://cdn.jsdelivr.net/gh/Loyalsoldier/geoip@release/Country.mmdb
   asn: https://cdn.jsdelivr.net/gh/Loyalsoldier/geoip@release/GeoLite2-ASN.mmdb
-

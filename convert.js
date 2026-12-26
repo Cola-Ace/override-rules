@@ -3,7 +3,8 @@ Mihomo / Sub-Store 订阅转换脚本，基于 powerfullz/override-rules
 https://github.com/Cola-Ace/override-rules
 
 支持的传入参数：
-- loadbalance: 启用负载均衡（url-test/load-balance，默认 false）
+- grouptype: 地区、IEPL 和低倍率组的模式（0 手动选择，1 自动测速，2 负载均衡，默认 1）
+- loadbalance: 兼容旧链接，未指定有效 grouptype 时 true 表示负载均衡
 - landing: 启用落地节点功能（如机场家宽/星链/落地分组，默认 false）
 - ipv6: 启用 IPv6 支持（默认 false）
 - full: 输出完整配置（适合纯内核启动，默认 false）
@@ -34,48 +35,23 @@ function parseNumber(value, defaultValue = 0) {
     return isNaN(num) ? defaultValue : num;
 }
 
-/**
- * 解析传入的脚本参数，并将其转换为内部使用的功能开关（feature flags）。
- * @param {object} args - 传入的原始参数对象，如 $arguments。
- * @returns {object} - 包含所有功能开关状态的对象。
- *
- * 该函数通过一个 `spec` 对象定义了外部参数名（如 `loadbalance`）到内部变量名（如 `loadBalance`）的映射关系。
- * 它会遍历 `spec` 中的每一项，对 `args` 对象中对应的参数值调用 `parseBool` 函数进行布尔化处理，
- * 并将结果存入返回的对象中。
- */
-function buildFeatureFlags(args) {
-    const spec = {
-        loadbalance: "loadBalance",
-        landing: "landing",
-        ipv6: "ipv6Enabled",
-        full: "fullConfig",
-        keepalive: "keepAliveEnabled",
-        fakeip: "fakeIPEnabled",
-        quic: "quicEnabled"
-    };
-
-    const flags = Object.entries(spec).reduce((acc, [sourceKey, targetKey]) => {
-        acc[targetKey] = parseBool(args[sourceKey]) || false;
-        return acc;
-    }, {});
-
-    // 单独处理数字参数
-    flags.countryThreshold = parseNumber(args.threshold, 0);
-
-    return flags;
+function parseGroupType(args) {
+    const value = String(args.grouptype);
+    if (value === "0") return "select";
+    if (value === "1") return "url-test";
+    if (value === "2") return "load-balance";
+    return parseBool(args.loadbalance) ? "load-balance" : "url-test";
 }
 
-const rawArgs = typeof $arguments !== 'undefined' ? $arguments : {};
-const {
-    loadBalance,
-    landing,
-    ipv6Enabled,
-    fullConfig,
-    keepAliveEnabled,
-    fakeIPEnabled,
-    quicEnabled,
-    countryThreshold
-} = buildFeatureFlags(rawArgs);
+const rawArgs = typeof $arguments !== "undefined" ? $arguments : {};
+const groupType = parseGroupType(rawArgs);
+const landing = parseBool(rawArgs.landing);
+const ipv6Enabled = parseBool(rawArgs.ipv6);
+const fullConfig = parseBool(rawArgs.full);
+const keepAliveEnabled = parseBool(rawArgs.keepalive);
+const fakeIPEnabled = parseBool(rawArgs.fakeip);
+const quicEnabled = parseBool(rawArgs.quic);
+const countryThreshold = parseNumber(rawArgs.threshold, 0);
 
 const PROXY_GROUPS = {
     SELECT: "选择代理",
@@ -357,7 +333,7 @@ function regionPattern(code, names) {
 
 const countriesMeta = {
     "香港": {
-        pattern: regionPattern("HK|HKG", "港|Hong ?Kong|🇭🇰"),
+        pattern: regionPattern("HK|HKG", "港|Hong ?Kong|九龙|Kowloon|新界|沙田|荃湾|葵涌|🇭🇰"),
         iepl: true,
         icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Hong_Kong.png"
     },
@@ -366,32 +342,36 @@ const countriesMeta = {
         icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Macao.png"
     },
     "台湾": {
-        pattern: regionPattern("TW", "台|新北|彰化|Taiwan|🇹🇼"),
+        pattern: regionPattern("TW|TWN|TPE|ROC", "台|新北|彰化|Taiwan|🇹🇼|🇼🇸"),
         icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Taiwan.png"
     },
     "新加坡": {
-        pattern: regionPattern("SG|SGP", "新加坡|坡|狮城|Singapore|🇸🇬"),
+        pattern: regionPattern("SG|SGP|SIN", "新加坡|坡|狮城|Singapore|🇸🇬"),
         icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Singapore.png"
     },
     "日本": {
-        pattern: regionPattern("JP|JPN", "日本|川日|东京|大阪|泉日|埼玉|沪日|深日|Japan|🇯🇵"),
+        pattern: regionPattern("JP|JPN|NRT|HND|KIX|TYO|OSA", "日本|川日|东京|大阪|泉日|埼玉|沪日|深日|关西|Kansai|Japan|🇯🇵"),
         iepl: true,
         icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Japan.png"
     },
     "韩国": {
-        pattern: regionPattern("KR|KOR", "Korea|首尔|韩|韓|🇰🇷"),
+        pattern: regionPattern("KR|KOR|ICN", "Korea|首尔|春川|Chuncheon|韩|韓|🇰🇷"),
         icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Korea.png"
     },
     "美国": {
-        pattern: regionPattern("US|USA", "美|United States|🇺🇸"),
+        pattern: regionPattern(
+            "US|USA|JFK|EWR|IAD|ATL|ORD|MIA|NYC|LAX|SFO|SEA|DFW|SJC",
+            "美|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|纽约|亚特兰大|迈阿密|华盛顿|United ?States|America|🇺🇸",
+        ),
+        excludePattern: "美属|亚美尼亚|圣多美|普林西比",
         icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/United_States.png"
     },
     "加拿大": {
-        pattern: regionPattern("CA", "加拿大|Canada|🇨🇦"),
+        pattern: regionPattern("CA|CAN|YVR|YYZ|YUL", "加拿大|渥太华|温哥华|卡尔加里|蒙特利尔|Montreal|Canada|🇨🇦"),
         icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Canada.png"
     },
     "英国": {
-        pattern: regionPattern("UK", "英国|United Kingdom|伦敦|London|🇬🇧"),
+        pattern: regionPattern("UK|GBR|LHR|MAN", "英国|United Kingdom|伦敦|London|曼彻斯特|Manchester|Britain|England|🇬🇧"),
         icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/United_Kingdom.png"
     },
     "澳大利亚": {
@@ -399,23 +379,28 @@ const countriesMeta = {
         icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Australia.png"
     },
     "德国": {
-        pattern: regionPattern("DE", "德国|德|Germany|🇩🇪"),
+        pattern: regionPattern("DE|DEU|MUC", "德国|德|柏林|法兰克福|慕尼黑|Munich|Germany|🇩🇪"),
+        excludePattern: "瓜德罗普",
         icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Germany.png"
     },
     "法国": {
-        pattern: regionPattern("FR", "法国|法|France|🇫🇷"),
+        pattern: regionPattern("FR|FRA|CDG|MRS", "法国|法|巴黎|马赛|Marseille|France|🇫🇷"),
+        excludePattern: "法兰克福|法属|布基纳法索|法罗",
         icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/France.png"
     },
     "俄罗斯": {
         pattern: regionPattern("RU", "俄罗斯|俄|Russia|🇷🇺"),
+        excludePattern: "俄勒冈|埃塞俄比亚|白俄罗斯",
         icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Russia.png"
     },
     "泰国": {
         pattern: regionPattern("TH", "泰国|泰|Thailand|🇹🇭"),
+        excludePattern: "巴泰",
         icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Thailand.png"
     },
     "印度": {
         pattern: regionPattern("IN", "印度|India|🇮🇳"),
+        excludePattern: "印度洋",
         icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/India.png"
     },
     "马来西亚": {
@@ -424,20 +409,36 @@ const countriesMeta = {
     },
 };
 
+function ieplGroupName(country) {
+    return `${country} IEPL ${NODE_SUFFIX}`;
+}
+
+function nodeGroupOptions(type) {
+    if (type === "select") return { type };
+    const options = { type, url: PING_URL, interval: 60 };
+    if (type === "load-balance") {
+        return { ...options, strategy: "sticky-sessions" };
+    }
+    return { ...options, tolerance: 20, lazy: false };
+}
+
 function buildCountryProxyGroups(proxies) {
     const exclude = landing ? `${lowCostPattern}|${landingPattern}` : lowCostPattern;
     const filters = [];
-    for (const [country, { pattern, icon, iepl }] of Object.entries(countriesMeta)) {
+    for (const [country, { pattern, icon, iepl, excludePattern }] of Object.entries(countriesMeta)) {
+        const regionExclude = excludePattern ? `${exclude}|${excludePattern}` : exclude;
         filters.push({
-            country, icon,
+            name: `${country}${NODE_SUFFIX}`,
+            icon,
             include: new RegExp(pattern, "i"),
-            exclude: new RegExp(iepl ? `${exclude}|IEPL` : exclude, "i"),
+            exclude: new RegExp(iepl ? `${regionExclude}|IEPL` : regionExclude, "i"),
         });
         if (iepl) {
             filters.push({
-                country: `${country} IEPL`, icon,
+                name: ieplGroupName(country),
+                icon,
                 include: new RegExp(`^(?=.*IEPL).*(?:${pattern})`, "i"),
-                exclude: new RegExp(exclude, "i"),
+                exclude: new RegExp(regionExclude, "i"),
             });
         }
     }
@@ -453,27 +454,16 @@ function buildCountryProxyGroups(proxies) {
     }
 
     const groups = [];
-    for (const [{ country, icon, include, exclude }, count] of counts) {
+    for (const [{ name, icon, include, exclude }, count] of counts) {
         if (count < countryThreshold) continue;
-        const groupConfig = {
-            "name": `${country}${NODE_SUFFIX}`,
-            "icon": icon,
+        groups.push({
+            name,
+            icon,
             "include-all": true,
             "filter": `(?i)${include.source}`,
             "exclude-filter": `(?i)${exclude.source}`,
-            "type": loadBalance ? "load-balance" : "url-test",
-        };
-
-        if (!loadBalance) {
-            Object.assign(groupConfig, {
-                "url": PING_URL,
-                "interval": 60,
-                "tolerance": 20,
-                "lazy": false
-            });
-        }
-
-        groups.push(groupConfig);
+            ...nodeGroupOptions(groupType),
+        });
     }
 
     return groups;
@@ -491,7 +481,7 @@ function buildProxyGroups({
 }) {
     // 查看是否有特定地区的节点
     const hasTW = countryGroupNames.includes("台湾节点");
-    const hasHK = countryGroupNames.includes("香港节点");
+    const hongKongGroups = ["香港节点", ieplGroupName("香港")].filter(name => countryGroupNames.includes(name));
     const hasUS = countryGroupNames.includes("美国节点");
     const aiProxies = ["AI", ...defaultProxies];
 
@@ -556,7 +546,9 @@ function buildProxyGroups({
             "name": "Bilibili",
             "icon": "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/bilibili.png",
             "type": "select",
-            "proxies": (hasTW && hasHK) ? [PROXY_GROUPS.DIRECT, "台湾节点", "香港节点"] : defaultProxiesDirect
+            "proxies": hasTW && hongKongGroups.length
+                ? [PROXY_GROUPS.DIRECT, "台湾节点", ...hongKongGroups]
+                : defaultProxiesDirect,
         },
         {
             "name": "TikTok",
@@ -633,8 +625,7 @@ function buildProxyGroups({
         (lowCost) ? {
             "name": PROXY_GROUPS.LOW_COST,
             "icon": "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Lab.png",
-            "type": "url-test",
-            "url": PING_URL,
+            ...nodeGroupOptions(groupType),
             "include-all": true,
             "filter": `(?i)${lowCostPattern}`,
             ...(landing && { "exclude-filter": `(?i)${landingPattern}` }),
