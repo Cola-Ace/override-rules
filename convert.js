@@ -1,6 +1,6 @@
 /*
-powerfullz 的 Substore 订阅转换脚本
-https://github.com/powerfullz/override-rules
+Mihomo / Sub-Store 订阅转换脚本，基于 powerfullz/override-rules
+https://github.com/Cola-Ace/override-rules
 
 支持的传入参数：
 - loadbalance: 启用负载均衡（url-test/load-balance，默认 false）
@@ -15,9 +15,11 @@ https://github.com/powerfullz/override-rules
 
 const NODE_SUFFIX = "节点";
 const PING_URL = "http://www.gstatic.com/generate_204";
+const REPO_CDN = "https://cdn.jsdelivr.net/gh/Cola-Ace/override-rules@main";
 
 function parseBool(value) {
     if (typeof value === "boolean") return value;
+    if (typeof value === "number") return value === 1;
     if (typeof value === "string") {
         return value.toLowerCase() === "true" || value === "1";
     }
@@ -75,17 +77,6 @@ const {
     countryThreshold
 } = buildFeatureFlags(rawArgs);
 
-function getCountryGroupNames(countryInfo, minCount) {
-    return countryInfo
-        .filter(item => item.count >= minCount)
-        .map(item => item.country + NODE_SUFFIX);
-}
-
-function stripNodeSuffix(groupNames) {
-    const suffixPattern = new RegExp(`${NODE_SUFFIX}$`);
-    return groupNames.map(name => name.replace(suffixPattern, ""));
-}
-
 const PROXY_GROUPS = {
     SELECT: "选择代理",
     MANUAL: "手动选择",
@@ -141,6 +132,17 @@ function buildBaseLists({ landing, lowCost, countryGroupNames }) {
     return { defaultProxies, defaultProxiesDirect, defaultSelector, defaultFallback };
 }
 
+function repoRuleSet(file) {
+    return {
+        type: "http",
+        behavior: "classical",
+        format: "text",
+        interval: 86400,
+        url: `${REPO_CDN}/ruleset/${file}.list`,
+        path: `./ruleset/${file}.list`,
+    };
+}
+
 const ruleProviders = {
     "ADBlock": {
         "type": "http",
@@ -150,14 +152,7 @@ const ruleProviders = {
         "url": "https://adrules.top/adrules-mihomo.mrs",
         "path": "./ruleset/ADBlock.mrs"
     },
-    "TruthSocial": {
-        "type": "http",
-        "behavior": "classical",
-        "format": "text",
-        "interval": 86400,
-        "url": "https://cdn.jsdelivr.net/gh/powerfullz/override-rules@master/ruleset/TruthSocial.list",
-        "path": "./ruleset/TruthSocial.list"
-    },
+    TruthSocial: repoRuleSet("TruthSocial"),
     "SogouInput": {
         "type": "http",
         "behavior": "classical",
@@ -182,114 +177,89 @@ const ruleProviders = {
         "url": "https://ruleset.skk.moe/Clash/non_ip/cdn.txt",
         "path": "./ruleset/CDNResources.txt"
     },
-    "TikTok": {
-        "type": "http",
-        "behavior": "classical",
-        "format": "text",
-        "interval": 86400,
-        "url": "https://cdn.jsdelivr.net/gh/powerfullz/override-rules@master/ruleset/TikTok.list",
-        "path": "./ruleset/TikTok.list"
-    },
-    "EHentai": {
-        "type": "http",
-        "behavior": "classical",
-        "format": "text",
-        "interval": 86400,
-        "url": "https://cdn.jsdelivr.net/gh/powerfullz/override-rules@master/ruleset/EHentai.list",
-        "path": "./ruleset/EHentai.list"
-    },
-    "Pixiv": {
-        "type": "http",
-        "behavior": "classical",
-        "format": "text",
-        "interval": 86400,
-        "url": "https://cdn.jsdelivr.net/gh/Cola-Ace/override-rules@master/ruleset/Pixiv.list",
-        "path": "./ruleset/Pixiv.list"
-    },
-    "SteamFix": {
-        "type": "http",
-        "behavior": "classical",
-        "format": "text",
-        "interval": 86400,
-        "url": "https://cdn.jsdelivr.net/gh/powerfullz/override-rules@master/ruleset/SteamFix.list",
-        "path": "./ruleset/SteamFix.list"
-    },
-    "GoogleFCM": {
-        "type": "http",
-        "behavior": "classical",
-        "format": "text",
-        "interval": 86400,
-        "url": "https://cdn.jsdelivr.net/gh/powerfullz/override-rules@master/ruleset/FirebaseCloudMessaging.list",
-        "path": "./ruleset/FirebaseCloudMessaging.list"
-    },
-    "AdditionalFilter": {
-        "type": "http",
-        "behavior": "classical",
-        "format": "text",
-        "interval": 86400,
-        "url": "https://cdn.jsdelivr.net/gh/powerfullz/override-rules@master/ruleset/AdditionalFilter.list",
-        "path": "./ruleset/AdditionalFilter.list"
-    },
-    "AdditionalCDNResources": {
-        "type": "http",
-        "behavior": "classical",
-        "format": "text",
-        "interval": 86400,
-        "url": "https://cdn.jsdelivr.net/gh/powerfullz/override-rules@master/ruleset/AdditionalCDNResources.list",
-        "path": "./ruleset/AdditionalCDNResources.list"
-    },
-    "Crypto": {
-        "type": "http",
-        "behavior": "classical",
-        "format": "text",
-        "interval": 86400,
-        "url": "https://cdn.jsdelivr.net/gh/powerfullz/override-rules@master/ruleset/Crypto.list",
-        "path": "./ruleset/Crypto.list"
-    }
-}
+    TikTok: repoRuleSet("TikTok"),
+    EHentai: repoRuleSet("EHentai"),
+    Pixiv: repoRuleSet("Pixiv"),
+    SteamFix: repoRuleSet("SteamFix"),
+    GoogleFCM: repoRuleSet("FirebaseCloudMessaging"),
+    AdditionalFilter: repoRuleSet("AdditionalFilter"),
+    AdditionalCDNResources: repoRuleSet("AdditionalCDNResources"),
+    Crypto: repoRuleSet("Crypto"),
+};
 
-const baseRules = [
-    `RULE-SET,ADBlock,广告拦截`,
-    `RULE-SET,AdditionalFilter,广告拦截`,
-    `RULE-SET,SogouInput,搜狗输入法`,
-    `RULE-SET,TruthSocial,Truth Social`,
-    `RULE-SET,StaticResources,静态资源`,
-    `RULE-SET,CDNResources,静态资源`,
-    `RULE-SET,AdditionalCDNResources,静态资源`,
-    `RULE-SET,Crypto,Crypto`,
-    `RULE-SET,EHentai,E-Hentai`,
-    `RULE-SET,Pixiv,Pixiv`,
-    `RULE-SET,TikTok,TikTok`,
-    `RULE-SET,SteamFix,${PROXY_GROUPS.DIRECT}`,
-    `RULE-SET,GoogleFCM,${PROXY_GROUPS.DIRECT}`,
-    `GEOSITE,GOOGLE-PLAY@CN,${PROXY_GROUPS.DIRECT}`,
-    "GEOSITE,CATEGORY-AI-!CN,AI",
-    "GEOSITE,TELEGRAM,Telegram",
-    "GEOSITE,YOUTUBE,YouTube",
-    "GEOSITE,NETFLIX,Netflix",
-    "GEOSITE,SPOTIFY,Spotify",
-    "GEOSITE,BAHAMUT,Bahamut",
-    "GEOSITE,BILIBILI,Bilibili",
-    `GEOSITE,MICROSOFT@CN,${PROXY_GROUPS.DIRECT}`,
-    "GEOSITE,PIKPAK,PikPak",
-    `GEOSITE,GFW,${PROXY_GROUPS.SELECT}`,
-    `GEOSITE,CN,${PROXY_GROUPS.DIRECT}`,
-    `GEOSITE,PRIVATE,${PROXY_GROUPS.DIRECT}`,
-    "GEOIP,NETFLIX,Netflix,no-resolve",
-    "GEOIP,TELEGRAM,Telegram,no-resolve",
-    `GEOIP,CN,${PROXY_GROUPS.DIRECT}`,
-    `GEOIP,PRIVATE,${PROXY_GROUPS.DIRECT}`,
-    "DST-PORT,22,SSH(22端口)",
-    `MATCH,${PROXY_GROUPS.SELECT}`
+// 路由和 DNS 共用国内服务例外，优先于厂商的完整域名集。
+const directSites = [
+    "GOOGLE-PLAY@CN",
+    "GOOGLEFCM",
+    "GOOGLE@CN",
+    "MICROSOFT@CN",
+    "APPLE-CN",
+    "APPLE@CN",
+    "CATEGORY-AI-CN",
+];
+
+// 按首次命中顺序同时生成规则和策略组。Copilot、Gemini 和 YouTube 也属于后面的厂商域名集。
+const services = [
+    { tag: "OPENAI", name: "OpenAI", icon: "ChatGPT", ai: true },
+    { tag: "ANTHROPIC", name: "Claude", ai: true },
+    { tag: "GOOGLE-GEMINI", name: "Gemini", icon: "Google", ai: true },
+    { tag: "GITHUB-COPILOT", name: "GitHub Copilot", icon: "Copilot", ai: true },
+    { tag: "CATEGORY-AI-!CN", name: "AI" },
+    { tag: "GITHUB", name: "GitHub" },
+    { tag: "DOCKER", name: "Docker", icon: "Server" },
+    { tag: "TELEGRAM", name: "Telegram" },
+    { tag: "DISCORD", name: "Discord" },
+    { tag: "TWITTER", name: "Twitter", icon: "X" },
+    { tag: "META", name: "Meta", icon: "Facebook" },
+    { tag: "YOUTUBE", name: "YouTube" },
+    { tag: "NETFLIX", name: "Netflix" },
+    { tag: "DISNEY", name: "Disney+" },
+    { tag: "TWITCH", name: "Twitch" },
+    { tag: "SPOTIFY", name: "Spotify" },
+    { tag: "STEAM", name: "Steam" },
+    { tag: "ONEDRIVE", name: "OneDrive" },
+    { tag: "MICROSOFT", name: "Microsoft" },
+    { tag: "GOOGLE", name: "Google" },
+    { tag: "APPLE", name: "Apple" },
 ];
 
 function buildRules({ quicEnabled }) {
-    const ruleList = [...baseRules];
-    if (!quicEnabled) {
-        // 屏蔽 QUIC 流量，避免网络环境 UDP 速度不佳时影响体验
-        ruleList.unshift("AND,((DST-PORT,443),(NETWORK,UDP)),REJECT");
-    }
-    return ruleList;
+    return buildList(
+        "GEOSITE,PRIVATE,DIRECT",
+        "GEOIP,PRIVATE,DIRECT,no-resolve",
+        !quicEnabled && "AND,((DST-PORT,443),(NETWORK,UDP)),REJECT",
+        "RULE-SET,ADBlock,广告拦截",
+        "RULE-SET,AdditionalFilter,广告拦截",
+        "RULE-SET,SogouInput,搜狗输入法",
+        "RULE-SET,SteamFix,Steam 下载",
+        "DOMAIN-SUFFIX,steamcontent.com,Steam 下载",
+        "GEOSITE,STEAM@CN,Steam 下载",
+        `RULE-SET,GoogleFCM,${PROXY_GROUPS.DIRECT}`,
+        directSites.map(tag => `GEOSITE,${tag},${PROXY_GROUPS.DIRECT}`),
+        "RULE-SET,TruthSocial,Truth Social",
+        "RULE-SET,Crypto,Crypto",
+        "RULE-SET,EHentai,E-Hentai",
+        "RULE-SET,Pixiv,Pixiv",
+        "GEOSITE,PIXIV,Pixiv",
+        "RULE-SET,TikTok,TikTok",
+        "GEOSITE,TIKTOK,TikTok",
+        "GEOSITE,BAHAMUT,Bahamut",
+        "GEOSITE,BILIBILI,Bilibili",
+        "GEOSITE,PIKPAK,PikPak",
+        services.map(({ tag, name }) => `GEOSITE,${tag},${name}`),
+        "RULE-SET,StaticResources,静态资源",
+        "RULE-SET,CDNResources,静态资源",
+        "RULE-SET,AdditionalCDNResources,静态资源",
+        `GEOSITE,GFW,${PROXY_GROUPS.SELECT}`,
+        `GEOSITE,CN,${PROXY_GROUPS.DIRECT}`,
+        "GEOIP,NETFLIX,Netflix,no-resolve",
+        "GEOIP,TELEGRAM,Telegram,no-resolve",
+        "GEOIP,TWITTER,Twitter,no-resolve",
+        "GEOIP,FACEBOOK,Meta,no-resolve",
+        `GEOIP,CN,${PROXY_GROUPS.DIRECT},no-resolve`,
+        "DST-PORT,22,SSH(22端口)",
+        `MATCH,${PROXY_GROUPS.SELECT}`,
+    );
 }
 
 const snifferConfig = {
@@ -314,57 +284,61 @@ const snifferConfig = {
     ]
 };
 
-function buildDnsConfig({ mode, fakeIpFilter }) {
+function buildDnsConfig() {
+    const domestic = [
+        "https://223.5.5.5/dns-query",
+        "https://1.12.12.12/dns-query",
+    ];
+    const overseas = [
+        `https://1.1.1.1/dns-query#${PROXY_GROUPS.SELECT}`,
+        `https://8.8.8.8/dns-query#${PROXY_GROUPS.SELECT}`,
+    ];
+    const domesticSites = ["steam@cn", ...directSites.map(tag => tag.toLowerCase())];
     const config = {
         "enable": true,
         "ipv6": ipv6Enabled,
-        "prefer-h3": true,
-        "enhanced-mode": mode,
-        "default-nameserver": [
-            "119.29.29.29",
-            "223.5.5.5"
-        ],
-        "nameserver": [
-            "system",
-            "223.5.5.5",
-            "119.29.29.29",
-            "180.184.1.1"
-        ],
-        "fallback": [
-            "quic://dns0.eu",
-            "https://dns.cloudflare.com/dns-query",
-            "https://dns.sb/dns-query",
-            "tcp://208.67.222.222",
-            "tcp://8.26.56.2"
-        ],
-        "proxy-server-nameserver": [
-            "https://dns.alidns.com/dns-query",
-            "https://doh.pub/dns-query"
-        ]
+        "enhanced-mode": fakeIPEnabled ? "fake-ip" : "redir-host",
+        "cache-algorithm": "arc",
+        "prefer-h3": false,
+        // 节点域名必须能在代理建立前解析。
+        "default-nameserver": domestic,
+        "proxy-server-nameserver": domestic,
+        "proxy-server-nameserver-policy": { "geosite:private": "system" },
+        "direct-nameserver": domestic,
+        "direct-nameserver-follow-policy": true,
+        "nameserver": overseas,
+        "nameserver-policy": {
+            "geosite:private": "system",
+            "rule-set:SteamFix": domestic,
+            "+.steamcontent.com": domestic,
+            [`geosite:${domesticSites.join(",")}`]: domestic,
+            "geosite:gfw,category-ai-!cn": overseas,
+            "geosite:cn": domestic,
+        },
     };
 
-    if (fakeIpFilter) {
-        config["fake-ip-filter"] = fakeIpFilter;
+    if (fakeIPEnabled) {
+        config["fake-ip-filter"] = [
+            "geosite:private",
+            "geosite:connectivity-check",
+            "geosite:cn",
+            ...domesticSites.map(tag => `geosite:${tag}`),
+            "rule-set:SteamFix",
+            "+.steamcontent.com",
+            ...snifferConfig["skip-domain"],
+            "dig.io.mi.com",
+            "localhost.ptlogin2.qq.com",
+            "+.icloud.com",
+            "+.pool.ntp.org",
+            "time.*.com",
+            "time.*.gov",
+            "+.stun.*.*",
+            "+.stun.*.*.*",
+        ];
     }
 
     return config;
 }
-
-const dnsConfig = buildDnsConfig({ mode: "redir-host" });
-const dnsConfigFakeIp = buildDnsConfig({
-    mode: "fake-ip",
-    fakeIpFilter: [
-        "geosite:private",
-        "geosite:connectivity-check",
-        "geosite:cn",
-        "Mijia Cloud",
-        "dig.io.mi.com",
-        "localhost.ptlogin2.qq.com",
-        "*.icloud.com",
-        "*.stun.*.*",
-        "*.stun.*.*.*"
-    ]
-});
 
 const geoxURL = {
     "geoip": "https://cdn.jsdelivr.net/gh/Loyalsoldier/v2ray-rules-dat@release/geoip.dat",
@@ -373,178 +347,121 @@ const geoxURL = {
     "asn": "https://cdn.jsdelivr.net/gh/Loyalsoldier/geoip@release/GeoLite2-ASN.mmdb"
 };
 
-// 地区元数据
+const lowCostPattern = "(?:^|[^0-9.])0\\.[0-5]|低倍率|省流|大流量|实验性";
+const landingPattern = "家宽|家庭|商宽|商业宽带|星链|Starlink|落地";
+
+// 缩写可紧邻编号或 IEPL，但不能命中 Singapore 中的 IN 等单词片段。
+function regionPattern(code, names) {
+    return `${names}|(?:^|[^a-z]|IEPL)(?:${code})(?:$|[^a-z]|IEPL)`;
+}
+
 const countriesMeta = {
     "香港": {
-        pattern: "(?i)香港|港|HK|hk|Hong Kong|HongKong|hongkong|🇭🇰",
-        icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Hong_Kong.png"
-    },
-    "香港 IEPL": {
-        pattern: "(?i)(?=.*香港|港|HK|hk|Hong Kong|HongKong|hongkong|🇭🇰)(?=.*iepl|IEPL)",
+        pattern: regionPattern("HK|HKG", "港|Hong ?Kong|🇭🇰"),
+        iepl: true,
         icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Hong_Kong.png"
     },
     "澳门": {
-        pattern: "(?i)澳门|MO|Macau|🇲🇴",
+        pattern: regionPattern("MO", "澳门|Macau|🇲🇴"),
         icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Macao.png"
     },
     "台湾": {
-        pattern: "(?i)台|新北|彰化|TW|Taiwan|🇹🇼",
+        pattern: regionPattern("TW", "台|新北|彰化|Taiwan|🇹🇼"),
         icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Taiwan.png"
     },
     "新加坡": {
-        pattern: "(?i)新加坡|坡|狮城|SG|Singapore|🇸🇬",
+        pattern: regionPattern("SG|SGP", "新加坡|坡|狮城|Singapore|🇸🇬"),
         icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Singapore.png"
     },
     "日本": {
-        pattern: "(?i)日本|川日|东京|大阪|泉日|埼玉|沪日|深日|JP|Japan|🇯🇵",
-        icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Japan.png"
-    },
-    "日本 IEPL": {
-        pattern: "(?i)(?=.*日本|川日|东京|大阪|泉日|埼玉|沪日|深日|JP|Japan|🇯🇵)(?=.*iepl|IEPL)",
+        pattern: regionPattern("JP|JPN", "日本|川日|东京|大阪|泉日|埼玉|沪日|深日|Japan|🇯🇵"),
+        iepl: true,
         icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Japan.png"
     },
     "韩国": {
-        pattern: "(?i)KR|Korea|KOR|首尔|韩|韓|🇰🇷",
+        pattern: regionPattern("KR|KOR", "Korea|首尔|韩|韓|🇰🇷"),
         icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Korea.png"
     },
     "美国": {
-        pattern: "(?i)美国|美|US|United States|🇺🇸",
+        pattern: regionPattern("US|USA", "美|United States|🇺🇸"),
         icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/United_States.png"
     },
     "加拿大": {
-        pattern: "(?i)加拿大|Canada|CA|🇨🇦",
+        pattern: regionPattern("CA", "加拿大|Canada|🇨🇦"),
         icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Canada.png"
     },
     "英国": {
-        pattern: "(?i)英国|United Kingdom|UK|伦敦|London|🇬🇧",
+        pattern: regionPattern("UK", "英国|United Kingdom|伦敦|London|🇬🇧"),
         icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/United_Kingdom.png"
     },
     "澳大利亚": {
-        pattern: "(?i)澳洲|澳大利亚|AU|Australia|🇦🇺",
+        pattern: regionPattern("AU|AUS", "澳洲|澳大利亚|Australia|🇦🇺"),
         icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Australia.png"
     },
     "德国": {
-        pattern: "(?i)德国|德|DE|Germany|🇩🇪",
+        pattern: regionPattern("DE", "德国|德|Germany|🇩🇪"),
         icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Germany.png"
     },
     "法国": {
-        pattern: "(?i)法国|法|FR|France|🇫🇷",
+        pattern: regionPattern("FR", "法国|法|France|🇫🇷"),
         icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/France.png"
     },
     "俄罗斯": {
-        pattern: "(?i)俄罗斯|俄|RU|Russia|🇷🇺",
+        pattern: regionPattern("RU", "俄罗斯|俄|Russia|🇷🇺"),
         icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Russia.png"
     },
     "泰国": {
-        pattern: "(?i)泰国|泰|TH|Thailand|🇹🇭",
+        pattern: regionPattern("TH", "泰国|泰|Thailand|🇹🇭"),
         icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Thailand.png"
     },
     "印度": {
-        pattern: "(?i)印度|IN|India|🇮🇳",
+        pattern: regionPattern("IN", "印度|India|🇮🇳"),
         icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/India.png"
     },
     "马来西亚": {
-        pattern: "(?i)马来西亚|马来|MY|Malaysia|🇲🇾",
+        pattern: regionPattern("MY", "马来西亚|马来|Malaysia|🇲🇾"),
         icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Malaysia.png"
     },
 };
 
-function hasLowCost(config) {
-    const lowCostRegex = /0\.[0-5]|低倍率|省流|大流量|实验性/i;
-    return (config.proxies || []).some(proxy => lowCostRegex.test(proxy.name));
-}
-
-function parseCountries(config) {
-    const proxies = config.proxies || [];
-    const ispRegex = /家宽|家庭|家庭宽带|商宽|商业宽带|星链|Starlink|落地/i;   // 需要排除的关键字
-
-    // 用来累计各国节点数
-    const countryCounts = Object.create(null);
-
-    // 构建地区正则表达式，去掉 (?i) 前缀
-    // 保持按 key 名长度降序以把更具体的 key（如 "香港 IEPL"）优先考虑（可选）
-    const compiledList = Object.entries(countriesMeta)
-        .map(([country, meta]) => {
-            const pattern = meta.pattern.replace(/^\(\?i\)/, '');
-            return [country, new RegExp(pattern, 'i')];
-        })
-        .sort((a, b) => b[0].length - a[0].length);
-
-    // 预构建 IEPL->base 映射，例如 "香港 IEPL" -> "香港"
-    const ieplToBase = {};
-    for (const country of Object.keys(countriesMeta)) {
-        const m = country.match(/\s*IEPL$/i);
-        if (m) {
-            ieplToBase[country] = country.replace(/\s*IEPL$/i, "").trim();
+function buildCountryProxyGroups(proxies) {
+    const exclude = landing ? `${lowCostPattern}|${landingPattern}` : lowCostPattern;
+    const filters = [];
+    for (const [country, { pattern, icon, iepl }] of Object.entries(countriesMeta)) {
+        filters.push({
+            country, icon,
+            include: new RegExp(pattern, "i"),
+            exclude: new RegExp(iepl ? `${exclude}|IEPL` : exclude, "i"),
+        });
+        if (iepl) {
+            filters.push({
+                country: `${country} IEPL`, icon,
+                include: new RegExp(`^(?=.*IEPL).*(?:${pattern})`, "i"),
+                exclude: new RegExp(exclude, "i"),
+            });
         }
     }
 
-    // 逐个节点进行匹配与统计
-    for (const proxy of proxies) {
-        const name = proxy.name || '';
-
-        // 过滤掉不想统计的 ISP 节点
-        if (ispRegex.test(name)) continue;
-
-        // 找到匹配到的所有地区（允许一个节点匹配多个地区）
-        const matched = [];
-        for (const [country, regex] of compiledList) {
-            if (regex.test(name)) {
-                matched.push(country);
+    // 沿用订阅中的地区出现顺序，阈值仅统计实际能进入该组的节点。
+    const counts = new Map();
+    for (const { name } of proxies) {
+        for (const filter of filters) {
+            if (filter.include.test(name) && !filter.exclude.test(name)) {
+                counts.set(filter, (counts.get(filter) || 0) + 1);
             }
-        }
-
-        if (matched.length === 0) continue;
-
-        // 记录哪些 base 国家有对应的 IEPL 被匹配到（如 "香港 IEPL" -> base "香港"）
-        const matchedIEPLBases = new Set();
-        for (const c of matched) {
-            if (/\bIEPL\b/i.test(c) && ieplToBase[c]) {
-                matchedIEPLBases.add(ieplToBase[c]);
-            }
-        }
-
-        // 对匹配到的地区计数：如果某 base 国家同时被 IEPL 匹配，则跳过 base 的计数，仅计 IEPL 专用项
-        for (const c of matched) {
-            // 如果当前是 base（非 IEPL），但其 base 名在 matchedIEPLBases 中，则跳过
-            const isIEPL = /\bIEPL\b/i.test(c);
-            if (!isIEPL) {
-                // c 可能本身就是 base 名，也可能是其它具体名（如果你有其它专用名，按需扩展）
-                if (matchedIEPLBases.has(c)) {
-                    continue; // 有 IEPL 专用项命中，跳过通用计数
-                }
-            }
-            countryCounts[c] = (countryCounts[c] || 0) + 1;
         }
     }
 
-    // 将结果对象转成数组形式
-    const result = [];
-    for (const [country, count] of Object.entries(countryCounts)) {
-        result.push({ country, count });
-    }
-
-    return result;   // 例如 [{ country: '香港 IEPL', count: 2 }, { country: '香港', count: 5 }, ...]
-}
-
-
-function buildCountryProxyGroups({ countries, landing, loadBalance }) {
     const groups = [];
-    const baseExcludeFilter = "0\\.[0-5]|低倍率|省流|大流量|实验性";
-    const landingExcludeFilter = "(?i)家宽|家庭|家庭宽带|商宽|商业宽带|星链|Starlink|落地";
-    const groupType = loadBalance ? "load-balance" : "url-test";
-
-    for (const country of countries) {
-        const meta = countriesMeta[country];
-        if (!meta) continue;
-
+    for (const [{ country, icon, include, exclude }, count] of counts) {
+        if (count < countryThreshold) continue;
         const groupConfig = {
             "name": `${country}${NODE_SUFFIX}`,
-            "icon": meta.icon,
+            "icon": icon,
             "include-all": true,
-            "filter": meta.pattern,
-            "exclude-filter": landing ? `${landingExcludeFilter}|${baseExcludeFilter}` : baseExcludeFilter,
-            "type": groupType
+            "filter": `(?i)${include.source}`,
+            "exclude-filter": `(?i)${exclude.source}`,
+            "type": loadBalance ? "load-balance" : "url-test",
         };
 
         if (!loadBalance) {
@@ -564,7 +481,7 @@ function buildCountryProxyGroups({ countries, landing, loadBalance }) {
 
 function buildProxyGroups({
     landing,
-    countries,
+    countryGroupNames,
     countryProxyGroups,
     lowCost,
     defaultProxies,
@@ -573,13 +490,10 @@ function buildProxyGroups({
     defaultFallback
 }) {
     // 查看是否有特定地区的节点
-    const hasTW = countries.includes("台湾");
-    const hasHK = countries.includes("香港");
-    const hasUS = countries.includes("美国");
-    // 排除落地节点、选择节点和故障转移以避免死循环
-    const frontProxySelector = landing
-        ? defaultSelector.filter(name => name !== PROXY_GROUPS.LANDING && name !== PROXY_GROUPS.FALLBACK)
-        : [];
+    const hasTW = countryGroupNames.includes("台湾节点");
+    const hasHK = countryGroupNames.includes("香港节点");
+    const hasUS = countryGroupNames.includes("美国节点");
+    const aiProxies = ["AI", ...defaultProxies];
 
     return [
         {
@@ -599,15 +513,16 @@ function buildProxyGroups({
             "icon": "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Area.png",
             "type": "select",
             "include-all": true,
-            "exclude-filter": "(?i)家宽|家庭|家庭宽带|商宽|商业宽带|星链|Starlink|落地",
-            "proxies": frontProxySelector
+            "exclude-filter": `(?i)${landingPattern}`,
+            // 手动选择和故障转移都可能指回落地节点。
+            "proxies": buildList(countryGroupNames, lowCost && PROXY_GROUPS.LOW_COST, "DIRECT"),
         } : null,
         (landing) ? {
             "name": PROXY_GROUPS.LANDING,
             "icon": "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Airport.png",
             "type": "select",
             "include-all": true,
-            "filter": "(?i)家宽|家庭|家庭宽带|商宽|商业宽带|星链|Starlink|落地",
+            "filter": `(?i)${landingPattern}`,
         } : null,
         {
             "name": PROXY_GROUPS.FALLBACK,
@@ -625,41 +540,23 @@ function buildProxyGroups({
             "type": "select",
             "proxies": defaultProxies,
         },
+        ...services.map(({ name, icon = name, ai }) => ({
+            name,
+            icon: `https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/${icon}.png`,
+            type: "select",
+            proxies: ai ? aiProxies : defaultProxies,
+        })),
         {
-            "name": "AI",
-            "icon": "https://cdn.jsdelivr.net/gh/powerfullz/override-rules@master/icons/chatgpt.png",
+            "name": "Steam 下载",
+            "icon": "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Download.png",
             "type": "select",
-            "proxies": defaultProxies
-        },
-        {
-            "name": "Telegram",
-            "icon": "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Telegram.png",
-            "type": "select",
-            "proxies": defaultProxies
-        },
-        {
-            "name": "YouTube",
-            "icon": "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/YouTube.png",
-            "type": "select",
-            "proxies": defaultProxies
+            "proxies": defaultProxiesDirect,
         },
         {
             "name": "Bilibili",
             "icon": "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/bilibili.png",
             "type": "select",
             "proxies": (hasTW && hasHK) ? [PROXY_GROUPS.DIRECT, "台湾节点", "香港节点"] : defaultProxiesDirect
-        },
-        {
-            "name": "Netflix",
-            "icon": "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Netflix.png",
-            "type": "select",
-            "proxies": defaultProxies
-        },
-        {
-            "name": "Spotify",
-            "icon": "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Spotify.png",
-            "type": "select",
-            "proxies": defaultProxies
         },
         {
             "name": "TikTok",
@@ -669,25 +566,25 @@ function buildProxyGroups({
         },
         {
             "name": "E-Hentai",
-            "icon": "https://cdn.jsdelivr.net/gh/powerfullz/override-rules@master/icons/Ehentai.png",
+            "icon": `${REPO_CDN}/icons/Ehentai.png`,
             "type": "select",
             "proxies": defaultProxies
         },
         {
             "name": "Pixiv",
-            "icon": "https://cdn.jsdelivr.net/gh/Cola-Ace/override-rules@master/icons/Pixiv.png",
+            "icon": `${REPO_CDN}/icons/Pixiv.png`,
             "type": "select",
             "proxies": defaultProxies
         },
         {
             "name": "PikPak",
-            "icon": "https://cdn.jsdelivr.net/gh/powerfullz/override-rules@master/icons/PikPak.png",
+            "icon": `${REPO_CDN}/icons/PikPak.png`,
             "type": "select",
             "proxies": defaultProxies
         },
         {
             "name": "Truth Social",
-            "icon": "https://cdn.jsdelivr.net/gh/powerfullz/override-rules@master/icons/TruthSocial.png",
+            "icon": `${REPO_CDN}/icons/TruthSocial.png`,
             "type": "select",
             "proxies": (hasUS) ? ["美国节点", PROXY_GROUPS.SELECT, PROXY_GROUPS.MANUAL] : defaultProxies
         },
@@ -711,7 +608,7 @@ function buildProxyGroups({
         },
         {
             "name": "搜狗输入法",
-            "icon": "https://cdn.jsdelivr.net/gh/powerfullz/override-rules@master/icons/Sougou.png",
+            "icon": `${REPO_CDN}/icons/Sougou.png`,
             "type": "select",
             "proxies": [
                 PROXY_GROUPS.DIRECT, "REJECT"
@@ -739,7 +636,8 @@ function buildProxyGroups({
             "type": "url-test",
             "url": PING_URL,
             "include-all": true,
-            "filter": "(?i)0\.[0-5]|低倍率|省流|大流量|实验性"
+            "filter": `(?i)${lowCostPattern}`,
+            ...(landing && { "exclude-filter": `(?i)${landingPattern}` }),
         } : null,
         ...countryProxyGroups
     ].filter(Boolean); // 过滤掉 null 值
@@ -747,11 +645,17 @@ function buildProxyGroups({
 
 function main(config) {
     const resultConfig = { proxies: config.proxies };
+    if (config["proxy-providers"]) resultConfig["proxy-providers"] = config["proxy-providers"];
     // 解析地区与低倍率信息
-    const countryInfo = parseCountries(resultConfig); // [{ country, count }]
-    const lowCost = hasLowCost(resultConfig);
-    const countryGroupNames = getCountryGroupNames(countryInfo, countryThreshold);
-    const countries = stripNodeSuffix(countryGroupNames);
+    const providers = Object.values(config["proxy-providers"] || {});
+    const proxies = buildList(config.proxies, ...providers.map(provider => provider.payload));
+    const countryProxyGroups = buildCountryProxyGroups(proxies);
+    const countryGroupNames = countryProxyGroups.map(group => group.name);
+    const lowCostRegex = new RegExp(lowCostPattern, "i");
+    const landingRegex = new RegExp(landingPattern, "i");
+    const lowCost = proxies.some(({ name }) =>
+        lowCostRegex.test(name) && !(landing && landingRegex.test(name)),
+    );
 
     // 构建基础数组
     const {
@@ -761,13 +665,10 @@ function main(config) {
         defaultFallback
     } = buildBaseLists({ landing, lowCost, countryGroupNames });
 
-    // 为地区构建对应的 url-test / load-balance 组
-    const countryProxyGroups = buildCountryProxyGroups({ countries, landing, loadBalance });
-
     // 生成代理组
     const proxyGroups = buildProxyGroups({
         landing,
-        countries,
+        countryGroupNames,
         countryProxyGroups,
         lowCost,
         defaultProxies,
@@ -800,13 +701,14 @@ function main(config) {
         "mode": "rule",
         "unified-delay": true,
         "tcp-concurrent": true,
-        "find-process-mode": "off",
+        "find-process-mode": "strict",
         "log-level": "info",
-        "geodata-loader": "standard",
+        "geodata-loader": "memconservative",
         "external-controller": ":9999",
         "disable-keep-alive": !keepAliveEnabled,
         "profile": {
             "store-selected": true,
+            "store-fake-ip": fakeIPEnabled,
         }
     });
 
@@ -815,7 +717,7 @@ function main(config) {
         "rule-providers": ruleProviders,
         "rules": finalRules,
         "sniffer": snifferConfig,
-        "dns": fakeIPEnabled ? dnsConfigFakeIp : dnsConfig,
+        "dns": buildDnsConfig(),
         "geodata-mode": true,
         "geox-url": geoxURL,
     });

@@ -5,7 +5,7 @@ DOMAIN,dl.flathub.org
 DOMAIN-SUFFIX,gvt1.com
 DOMAIN,assets.ppy.sh
 DOMAIN,autoupdate.termius.com
-DOMAIN-REGEX,downloads[1-9].broadcom.com
+DOMAIN-REGEX,^downloads[1-9]\.broadcom\.com$
 DOMAIN,update.ayugram.one
 DOMAIN,sh.nfs.pub
 DOMAIN,download.calibre-ebook.com

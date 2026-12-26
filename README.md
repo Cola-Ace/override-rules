@@ -1,33 +1,14 @@
-## powerfullz 的覆写规则仓库
+## Mihomo / Sub-Store 覆写规则
 
-此处存放我用于 Mihomo/Substore 的覆写规则（**不建议用于 Stash**），Inspired by [mihomo-party-org/override-hub](https://github.com/mihomo-party-org/override-hub) 内的 ACL4SSR，具有以下优点：
+本仓库基于 [powerfullz/override-rules](https://github.com/powerfullz/override-rules)，适用于 Mihomo 和 Sub-Store。脚本根据订阅中的节点生成地区策略组，支持按服务选择出口、国内外 DNS 分流和链式代理。
 
-*   集成 [SukkaW/Surge](https://github.com/SukkaW/Surge) 和 [Cats-Team/AdRules](https://github.com/Cats-Team/AdRules) 规则
-*   新增 Truth Social、E-Hentai、TikTok、加密货币等分流规则
-*   移除冗余规则集
-*   引入 [Loyalsoldier/v2ray-rules-dat](https://github.com/Loyalsoldier/v2ray-rules-dat) GeoSite/GeoIP
-*   针对 IP 规则添加 `no-resolve` 参数，避免不必要的本地 DNS 解析，提升上网速度
-*   JS 格式覆写现已实现节点国家动态识别与分组，自动为实际存在的各国家/地区节点生成对应代理组，节点变动时分组自动变化，省心省力。例如：你的订阅没有韩国的节点，则最终生成的配置中「韩国节点」这个代理组就不会出现。
-
-谨此声明：本覆写规则为本人自用，现特此公开分享于公共平台。在未有回馈意见的情况下，自然优先满足个人需求及修正自己发现的问题。如有高见，欢迎 PR。
-
-[点击访问 Forgejo 上的镜像](https://git.l3zc.com/powerfullz/override-rules)
+规则来源包括本仓库的 [ruleset](ruleset/)、[SukkaW/Surge](https://github.com/SukkaW/Surge)、[Cats-Team/AdRules](https://github.com/Cats-Team/AdRules) 和 [Loyalsoldier/v2ray-rules-dat](https://github.com/Loyalsoldier/v2ray-rules-dat)。
 
 ### 使用方法
 
-> 💡 **中国大陆用户访问提示**
->
-> 如果您在中国大陆地区访问 `raw.githubusercontent.com` 域名时遇到困难，可以将其替换为我的镜像域名 `git.l3zc.com`。
->
-> **例如**：
-> *   **原始地址**: `https://raw.githubusercontent.com/powerfullz/override-rules/refs/heads/main/convert.js`
-> *   **镜像地址**: `https://git.l3zc.com/powerfullz/override-rules/raw/branch/main/convert.js`
->
-> 请注意路径部分 `refs/heads/main` 在镜像站上对应的是 `raw/branch/main`。下文所有来自本仓库的 `raw.githubusercontent.com` 链接均可按此规则替换。
-
 **Clash Party/Sparkle**
 
-1.  推荐直接使用 JS 动态覆写：`https://raw.githubusercontent.com/powerfullz/override-rules/refs/heads/main/convert.js`
+1.  复制本仓库的脚本地址 `https://raw.githubusercontent.com/Cola-Ace/override-rules/refs/heads/main/convert.js`，也可以使用 `https://cdn.jsdelivr.net/gh/Cola-Ace/override-rules@main/convert.js`。
 2.  打开 Clash Party → 左侧「覆写」→ 粘贴上述链接导入。
 3.  打开「订阅管理」→ 目标订阅右上角三个点 → 「编辑信息」→ 选择该覆写脚本 → 保存。
 4.  Clash Party 不支持给脚本传入参数，如果需要传入参数，请使用集成的 Substore。
@@ -38,10 +19,10 @@
 
 参考[最速 Substore 订阅管理指南](https://blog.l3zc.com/2025/03/clash-subscription-convert/)。
 
-2025/06/17 更新：新增 JavaScript 格式覆写，支持传入参数，更易于维护，已经成为首选方式。例如，有链式代理需求，使用如下覆写脚本链接即可：
+在脚本链接末尾追加参数即可启用链式代理和 Fake IP。
 
 ```
-https://raw.githubusercontent.com/powerfullz/override-rules/refs/heads/main/convert.js#landing=true
+https://raw.githubusercontent.com/Cola-Ace/override-rules/refs/heads/main/convert.js#landing=true&fakeip=true
 ```
 
 传入多个参数时，用`&`分隔，例如`landing=true&loadbalance=true`。
@@ -53,16 +34,33 @@ https://raw.githubusercontent.com/powerfullz/override-rules/refs/heads/main/conv
 *   `ipv6`：启用 IPv6 支持（默认 false）
 *   `full`：生成完整配置（适合纯内核启动，默认 false）
 *   `keepalive`：启用 TCP Keep Alive（默认 false）[^fn2]
-*   `fakeip`：DNS 增强模式使用 `fake-ip` 而不是 `redir-host`（默认 false）
-*   `quic`：允许 QUIC 流量（UDP 443，默认 false）
+*   `fakeip`：启用 `fake-ip` 模式（默认 false，使用 `redir-host`）
+*   `quic`：允许公网 UDP 443 流量（默认 false，局域网直连优先）
+*   `threshold`：生成地区组所需的最少可用节点数（默认 0）。香港和日本的 IEPL 节点单独计数，低倍率节点和启用 `landing` 后的落地节点单独分组。
 
-说明：所有参数均可通过 `$arguments` 传入，支持字符串 true/false 或 1/0。
+通过 `$arguments` 传入参数。布尔开关支持 `true`、`false`、`1` 和 `0`，`threshold` 使用整数。地区统计使用脚本执行时可见的 `proxies` 和 `proxy-providers` 中的 `payload`。由内核稍后加载的节点可以在「手动选择」和匹配的已有地区组中使用。
 
 [^fn2]: 无特殊需求不要启用，否则会造成[移动设备异常耗电问题](https://github.com/vernesong/OpenClash/issues/2614)。
 
 **Clash Verge 系**
 
 直接复制需要的 YAML 格式覆写粘贴到覆写规则部分（无法自动更新）。
+
+### 分流与 DNS
+
+规则从上到下匹配。局域网域名和私有 IP 优先直连，其后依次处理公网 UDP 443 开关、广告过滤、直连例外、服务分组和通用 CDN。GeoIP 规则只匹配已有的目标 IP，未命中的流量交给「选择代理」。
+
+| 策略组 | 默认行为 |
+| :--- | :--- |
+| OpenAI、Claude、Gemini、GitHub Copilot | 跟随「AI」，可为单个服务指定地区。其他海外 AI 服务由「AI」处理。 |
+| GitHub、Docker、OneDrive、Microsoft、Google、Apple | 各自跟随「选择代理」。Google Play 国内下载、FCM、微软及苹果国内服务优先直连。 |
+| Telegram、Discord、Twitter、Meta | 分组选择出口。Meta 覆盖 Facebook、Instagram 和 WhatsApp。 |
+| YouTube、Netflix、Disney+、Twitch、Spotify | 服务专属域名优先于通用静态资源规则，视频与图片可跟随对应服务。 |
+| Steam、Steam 下载 | 商店和社区跟随「Steam」。下载域名、国内节点和 SteamFix 规则默认直连，可在「Steam 下载」中切换。 |
+
+两种 DNS 模式使用相同的上游策略。局域网域名交给系统 DNS。国内域名、Steam 下载和代理节点域名使用阿里 DNS 与 DNSPod 的直连 DoH。其他域名通过「选择代理」向 Cloudflare 和 Google 发起 DoH 查询，因此海外解析依赖该组的可用出口。
+
+默认使用 `redir-host`。启用 `fakeip=true` 后，局域网、国内域名、网络连通性检测、Steam 下载及常用 NTP 和 STUN 域名返回真实 IP。启用 `full=true` 时，内核还会持久化 Fake IP 映射。
 
 ### 关于各 Mihomo 客户端覆盖 GeoIP/GeoSite 下载地址的说明
 
@@ -77,17 +75,11 @@ https://raw.githubusercontent.com/powerfullz/override-rules/refs/heads/main/conv
 
 ### 关于部分特殊代理组的说明
 
-**静态资源**：这代理组包含所有常见静态资源 CDN 域名、对象存储域名。大部分网站的静态资源（如图片、视频、音频、字体、JS、CSS）都有独立域名、不设置风控措施、不设置鉴权，这些静态资源可以使用 IP 不一定干净（例如 IDC 类 IP）、但是带宽更大、延时更低、而且有和大部分主流 CDN（如 Cloudflare、Akamai、Fastly、EdgeCast）在 IXP 有互联的网络出口。一般就实践经验来看，在正常上网中这部分域名产生的流量占据约 70% 左右。如果你在使用商业性质的远端策略服务提供商、且该服务上提供了低倍率节点，你可以将这部分域名分流至低倍率节点以节省流量。[^fn1]
+**静态资源**用于通用 CDN 和对象存储域名。可以为这个组选择低倍率节点，以节省订阅流量。已匹配专属策略的资源（如 Spotify 封面、GitHub 下载）跟随对应服务。[^fn1]
 
 [^fn1]: 来源：[我有特别的 Surge 配置和使用技巧](https://blog.skk.moe/post/i-have-my-unique-surge-setup/)
 
 **搜狗输入**：这代理组默认放行，作用是避免搜狗输入法将你输入的每一个字符自动收集并通过`get.sogou.com/q`等域名回传。隐私担忧者可以将其设置为`REJECT`，开启后会影响搜狗输入法账号同步、词库更新、问题反馈，但语音输入等其他功能可以正常使用。
-
-~~**Play 商店修复**：这代理组用于修复国行设备因使用`services.googleapis.cn`域名导致的 Google Play 下载应用时的「等待中…」问题，如果使用默认的「全球直连」问题依旧，则将其切换到「节点选择」即可。使用「全球直连」代理组时，Play 商店会从国内的 CDN 下载内容。详见：[「Google Play 商店的国内 CDN：从密码学入门到分流策略优化」](https://blog.l3zc.com/2025/03/chinese-cdn-used-by-playstore/)。~~
-
-~~**Steam 修复**： 这代理组用于让 Steam 客户端调用国内 CDN 及 P2P 网络下载，节省大量流量。如果需要代理 Steam 所有的下载请求，将其设置为「节点选择」即可。~~
-
-Play 商店修复和 Steam 修复代理组已经默认直连，又省流量又快，Why not?
 
 ### 关于链式代理的说明
 
@@ -111,26 +103,20 @@ proxies:
 文件命名规则：
 
 ```
-config_lb-{0|1}_landing-{0|1}_ipv6-{0|1}_full-{0|1}_keepalive-{0|1}_fakeip{0|1}.yaml
+config_lb-{0|1}_landing-{0|1}_ipv6-{0|1}_full-{0|1}_keepalive-{0|1}_fakeip-{0|1}.yaml
 ```
 
 示例（开启 full，其余关闭）：
 
 ```
-https://raw.githubusercontent.com/powerfullz/override-rules/refs/heads/main/yamls/config_lb-0_landing-0_ipv6-0_full-1_keepalive-0_fakeip-0.yaml
+https://raw.githubusercontent.com/Cola-Ace/override-rules/refs/heads/main/yamls/config_lb-0_landing-0_ipv6-0_full-1_keepalive-0_fakeip-0.yaml
 ```
 
-如果使用镜像：
-
-```
-https://git.l3zc.com/powerfullz/override-rules/raw/branch/main/yamls/config_lb-0_landing-0_ipv6-0_full-1_keepalive-0_fakeip-0.yaml
-```
-
-CI 只是套用一份假的`fake_proxies.json`来生成覆写，所以不可能实现 JS 覆写自动根据节点匹配生成对应代理组的功能，只能做出取舍放入常用地区的节点。如果你有条件使用 Substore，并且想要动态识别国家和传参的灵活性，还是推荐使用 JS 覆写。
+静态 YAML 通过 `yaml_generator/fake_proxies.json` 预设常用地区组，`quic` 和 `threshold` 使用默认值。需要根据实际订阅动态生成地区组或自定义这两个参数时，请使用 JS 覆写。
 
 ### 本地生成 YAML 文件
 
 ```shell
-npm install
-npm run generate
+pnpm install
+pnpm run generate
 ```
